@@ -26,7 +26,7 @@
   <!-- Chat screen -->
   <div id="chatScreen" style="display:none;">
     <div id="chatHeader">
-      <button class="back-btn" onclick="leaveChat()">← Salir</button>
+      <button class="back-btn" id="btnLeaveChat">← Salir</button>
       <div id="chatTitle">
         <span>💬 Chat</span>
         <span id="userCount" class="user-count">1 usuario</span>
@@ -46,6 +46,6 @@
     <p>⚠️ Esta página se utiliza para realizar pruebas con el agente GitHub Copilot</p>
   </footer>
 
-  <script src="chat.js"></script>
+  <script type="module" src="./chat.js"></script>
 </body>
 </html>
