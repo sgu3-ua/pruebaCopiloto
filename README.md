@@ -1,87 +1,45 @@
-# Juegos Clásicos - Colección de Juegos Retro
+# Juegos Clásicos & Más
 
-Una colección de juegos clásicos implementados con HTML5, CSS3 y JavaScript vanilla.
+Colección web de juegos arcade y utilidades. El menú está implementado con Vue 3 y TypeScript; Vite sirve y compila el sitio multipágina, incluidos los juegos y páginas existentes.
 
-## 🎮 Juegos Disponibles
+## Funcionalidades
 
-### 1. PONG
-- 1 Jugador (vs IA con dificultad progresiva)
-- 2 Jugadores (Local)
-- Multijugador en Línea (P2P con WebRTC)
-- Controles: W/S y Flechas o controles táctiles
+- **Pong:** partida contra IA, dos jugadores locales y multijugador en línea P2P con PeerJS; teclado y controles táctiles.
+- **Breakout:** filas/columnas, velocidad, tamaño de pala y modo de potenciadores configurables; puntuación, vidas y controles táctiles.
+- **Buscaminas:** dificultades predefinidas y personalizada, banderas, temporizador, contador de minas y primer clic seguro.
+- **Snake:** velocidad, tablero y colisiones con muros configurables; teclado/WASD y controles táctiles.
+- **Space Invaders:** oleadas, puntuación, vidas y controles de teclado/táctiles.
+- **Chat:** sala abierta P2P con PeerJS, anfitrión que retransmite mensajes e historial temporal en memoria.
+- **Explicaciones:** página descriptiva del funcionamiento de los juegos y del chat.
 
-### 2. BREAKOUT (Rompebloques)
-- Configuración personalizable: filas, columnas, velocidad, tamaño de pala
-- Sistema de puntuación y vidas
-- Diferentes colores de bloques
-- Controles: Flechas o A/D, controles táctiles
+La arquitectura y el inventario detallado de archivos están en [ARCHITECTURE.md](./ARCHITECTURE.md). Los juegos conservan sus páginas, estilos y lógica JavaScript independientes; el menú principal y la configuración común son Vue/TypeScript. Esta separación evita reescribir los juegos sin pruebas de equivalencia y permite migrarlos por separado.
 
-### 3. BUSCAMINAS
-- Múltiples niveles de dificultad (Fácil, Medio, Difícil)
-- Modo personalizado con configuración manual
-- Sistema de banderas (clic derecho)
-- Temporizador y contador de minas
+## Requisitos
 
-### 4. SNAKE
-- Velocidad ajustable (Lento, Normal, Rápido, Muy Rápido)
-- Tamaño de tablero configurable
-- Modo con/sin muros
-- Controles: Flechas o WASD, controles táctiles
+- Node.js 20.19+ o 22.12+ (Vite 6 requiere una versión compatible).
+- npm.
 
-## 📁 Estructura del Proyecto
+## Desarrollo y build
 
-```
-pruebaCopiloto/
-├── index.html              # Menú principal de selección de juegos
-├── shared/
-│   └── main-styles.css    # Estilos compartidos del menú principal
-└── games/
-    ├── pong/              # Juego Pong
-    ├── breakout/          # Juego Breakout
-    ├── minesweeper/       # Juego Buscaminas
-    └── snake/             # Juego Snake
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm run build
+npm run preview
 ```
 
-Cada juego tiene su propia carpeta con:
-- `index.html` - Interfaz del juego
-- `game.js` - Lógica del juego
-- `style.css` - Estilos del juego
+Vite muestra la URL local al ejecutar `npm run dev`. El build se genera en `dist/`; `npm run build` ejecuta primero la comprobación estricta de tipos del código Vue/TypeScript.
 
-## 🚀 Características Generales
+## Añadir o modificar contenido
 
-- ✨ Interfaz moderna con efectos de neón
-- 📱 Diseño responsive para móviles y tablets
-- 🎮 Controles táctiles para dispositivos móviles
-- ⚙️ Configuraciones personalizables en cada juego
-- 🎨 Estilos únicos para cada juego
-- 🌐 Sin dependencias externas (excepto PeerJS para Pong online)
-- 💾 No requiere servidor backend
+- Añade las opciones del menú y su navegación en `src/App.vue`; usa `import.meta.env.BASE_URL` para formar rutas que funcionen bajo el subdirectorio de GitHub Pages.
+- Añade los estilos globales compartidos en `shared/main-styles.css`; los estilos propios de cada juego siguen en su carpeta.
+- Los juegos son páginas multipágina de Vite. Si creas una nueva página HTML, registra su entrada en `vite.config.ts`, enlaza los recursos de forma relativa y carga los scripts con `type="module"`.
+- Amplía `ARCHITECTURE.md` y esta lista al añadir una funcionalidad. Revisa primero si ya existe un módulo o comportamiento que pueda reutilizarse.
 
-## 💻 Tecnologías
+## GitHub Pages
 
-- HTML5 Canvas para renderizado
-- JavaScript vanilla (sin frameworks)
-- PeerJS para conexiones P2P
-- CSS3 para estilos modernos
+El workflow `.github/workflows/deploy.yml` comprueba tipos y compila en cada pull request contra `main`. Tras un push a `main` o una ejecución manual, publica `dist/` en la rama `gh-pages`. En **Settings → Pages**, configura la fuente como la rama `gh-pages` y la carpeta `/(root)`. La base pública se calcula desde `GITHUB_REPOSITORY`, por lo que funciona en sitios de proyecto y de usuario.
 
-## 🌍 Despliegue
-
-Este juego está diseñado para funcionar en GitHub Pages y no requiere backend.
-
-### Para jugarlo:
-1. Abre el archivo `index.html` en tu navegador
-2. Selecciona un juego del menú principal
-3. Configura las opciones del juego (si deseas)
-4. ¡Disfruta jugando!
-
-## 📝 Notas Técnicas
-
-- Todos los juegos usan HTML5 Canvas para renderizado
-- JavaScript vanilla sin frameworks
-- Arquitectura modular con separación de responsabilidades
-- Cada juego es independiente y configurable
-- El multijugador en línea de Pong usa PeerJS con WebRTC (P2P)
-
-## 🎨 Créditos
-
-Colección de juegos clásicos reimplementados con tecnologías web modernas.
+El chat y el multijugador de Pong necesitan conexión a Internet y el servicio de señalización de PeerJS. No hay servidor de juego propio: el anfitrión del chat mantiene temporalmente el historial en memoria.

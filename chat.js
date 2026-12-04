@@ -37,9 +37,11 @@ const msgInput       = document.getElementById('msgInput');
 const btnSend        = document.getElementById('btnSend');
 const connectionBadge = document.getElementById('connectionBadge');
 const userCountEl    = document.getElementById('userCount');
+const btnLeaveChat   = document.getElementById('btnLeaveChat');
 
 // ── Login ──────────────────────────────────────────────────────────
 btnJoin.addEventListener('click', startJoin);
+btnLeaveChat.addEventListener('click', leaveChat);
 usernameInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') startJoin();
 });
