@@ -4,17 +4,25 @@
 
 | Ruta | Responsabilidad |
 | --- | --- |
-| `index.html` | Documento de entrada; monta la aplicación Vue. |
-| `src/main.ts` | Crea y monta Vue e importa los estilos globales. |
-| `src/App.vue` | Menú arcade, enlaces a todas las funciones y aviso descartable durante la sesión. Usa la base pública de Vite para navegar en GitHub Pages. |
-| `shared/main-styles.css` | Estilos del menú, cuadrícula de juegos, aviso y diseño adaptable. |
+| `index.html` y shells HTML públicos | Montan la misma aplicación Vue para permitir acceso directo a cada ruta en GitHub Pages. |
+| `src/main.ts` | Crea y monta Vue con el router. |
+| `src/App.vue` | Mantiene la vista de ruta, transiciones sin recarga y los eventos de navegación del chat. |
+| `src/router.ts` | Define las rutas SPA e historial compatible con el subdirectorio público. |
+| `src/views/HomePage.vue` | Menú arcade, enlaces y aviso de sesión. |
+| `src/views/LegacyPage.vue` | Inserta una vista heredada, administra sus estilos, enlaces, script y pausa/reanudación al cambiar de ruta. |
+| `src/legacyPages.ts` | Asocia rutas públicas con HTML, CSS y carga del motor existente. |
+| `src/legacy/` | Markup original de los juegos, chat y explicaciones que se presenta dentro de la SPA. |
+| `shared/main-styles.css` | Estilos del menú, activados solo en la vista de inicio. |
 | `shared/retro-pages.css` | Estilos comunes de las páginas de juego y utilidades. |
-| `games/<juego>/index.html` | Interfaz y controles de cada juego. |
-| `games/<juego>/game.js` | Lógica interactiva del juego indicado. |
+| `games/<juego>/index.html` | Shell SPA generado para la URL pública estable de cada juego. |
+| `src/legacy/games/<juego>.html` | Markup y controles heredados del juego que se monta en la vista SPA. |
+| `games/<juego>/game.js` | Lógica interactiva del juego indicado; carga como módulo al visitar su ruta. |
 | `games/<juego>/style.css` | Estilos específicos del juego. |
-| `chat.html`, `chat.css`, `chat.js` | Interfaz, estilo y sala de chat P2P. |
-| `explanations.html`, `explanations.css` | Explicaciones técnicas visibles para los usuarios. |
-| `vite.config.ts` | Plugin Vue, base de despliegue y entradas HTML multipágina. |
+| `chat.html` | Shell SPA de la ruta del chat. |
+| `src/legacy/chat.html`, `chat.css`, `chat.js` | Markup, estilo y lógica de la sala P2P. PeerJS se empaqueta como dependencia npm. |
+| `explanations.html` | Shell SPA de la ruta de explicaciones. |
+| `src/legacy/explanations.html`, `explanations.css` | Explicaciones técnicas visibles para los usuarios. |
+| `vite.config.ts` | Plugin Vue, base de despliegue y generación de shells HTML para abrir directamente las rutas SPA. |
 | `tsconfig.json` | Comprobación TypeScript estricta de `src/` y la configuración de Vite. |
 | `.github/workflows/deploy.yml` | Validación de PR y publicación del build a `gh-pages`. |
 
@@ -50,7 +58,9 @@ Sala PeerJS abierta sin cuenta ni backend propio. El primer participante que reg
 
 ## Build y rutas
 
-Vite mantiene las páginas HTML individuales como entradas del build, para no alterar su DOM ni las interacciones de los juegos. Los scripts de esas páginas se cargan como módulos, lo que permite que Vite los incluya en `dist/`. La aplicación Vue se usa en el menú principal; el resto de páginas aún no son componentes Vue y los juegos siguen en JavaScript. El chequeo `vue-tsc` cubre estrictamente el código de `src/` y `vite.config.ts`; no implica que la lógica heredada de los juegos esté tipada.
+Vue Router controla la navegación y el historial del navegador. Se conservan las URLs públicas `/chat.html`, `/explanations.html` y `/games/<juego>/index.html`; cada URL tiene un shell HTML generado desde `index.html`, de modo que abrir o recargar directamente una ruta carga la SPA. La ruta renderiza `HomePage.vue` o `LegacyPage.vue`; esta última conserva la interfaz existente y carga una sola vez el motor JavaScript correspondiente. `KeepAlive` mantiene su estado al ir Atrás/Adelante. Los eventos de ciclo de vida incluyen la ruta que los originó, así cada motor pausa/reanuda solo su propio bucle o temporizador; los estilos de cada página se retiran para no contaminar las otras vistas.
+
+El chequeo `vue-tsc` cubre estrictamente el código de `src/` y `vite.config.ts`; no implica que la lógica heredada de los juegos esté tipada. Los motores continúan en JavaScript y se documentan como tales.
 
 En Actions, `base` se deriva del nombre del repositorio para que los recursos y la navegación funcionen en la URL de proyecto (`/<repositorio>/`) o en la raíz de un sitio de usuario. Para probar rutas localmente, usa `npm run dev` o `npm run preview`, no abras directamente el HTML como archivo local.
 
@@ -58,9 +68,9 @@ En Actions, `base` se deriva del nombre del repositorio para que los recursos y 
 
 1. Busca primero en este inventario y en `explanations.html` antes de implementar una función ya disponible.
 2. Conserva la separación de estilos globales, estilos retro comunes y estilos de juego.
-3. Usa rutas relativas en páginas multipágina; solo la entrada Vue debe construir enlaces con `BASE_URL`.
+3. Usa Vue Router para enlaces internos, no `location.href`; añade cada nueva URL profunda a `spaPages` y `src/router.ts`.
 4. No dupliques la lógica de Pong: `game.js` en la raíz es un archivo histórico idéntico a `games/pong/game.js` y no se usa como entrada.
-5. Si se migra un juego, conserva su página y sus controles hasta probar equivalencia; entonces documenta el nuevo módulo y actualiza la entrada de Vite.
+5. Si se migra un juego, conserva su página y sus controles hasta probar equivalencia; entonces documenta el nuevo módulo y elimina la correspondiente vista heredada.
 
 ## Límites conocidos
 

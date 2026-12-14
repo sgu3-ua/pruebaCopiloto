@@ -30,6 +30,7 @@ const PU_W = 70, PU_H = 20, PU_SPEED = 2.5;
 
 // ── Game state ───────────────────────────────────────────────────────────────
 let gameStarted = false;
+let routePaused = false;
 let score       = 0;
 let lives       = 3;
 let paddleX     = canvas.width / 2 - settings.paddleWidth / 2;
@@ -66,10 +67,14 @@ document.getElementById('btnBackToMenu').addEventListener('click', backToMenu);
 
 // ── Keyboard ──────────────────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
+  if (routePaused) return;
   keys[e.key.toLowerCase()] = true;
   if ((e.key === ' ' || e.key.toLowerCase() === 'f') && gameStarted) fireLaser();
 });
-document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+document.addEventListener('keyup', e => {
+  if (routePaused) return;
+  keys[e.key.toLowerCase()] = false;
+});
 
 // ── Touch ─────────────────────────────────────────────────────────────────────
 function setupTouchControls() {
@@ -525,3 +530,20 @@ function loop() {
   draw();
   requestAnimationFrame(loop);
 }
+
+document.addEventListener('arcade:page-hide', (event) => {
+  if (event.detail?.pagePath !== '/games/breakout/index.html') return;
+  routePaused = gameStarted;
+  gameStarted = false;
+  keys = {};
+  touchControls.left = false;
+  touchControls.right = false;
+});
+
+document.addEventListener('arcade:page-show', (event) => {
+  if (event.detail?.pagePath !== '/games/breakout/index.html') return;
+  if (!routePaused) return;
+  routePaused = false;
+  gameStarted = true;
+  loop();
+});

@@ -1,6 +1,6 @@
 # Juegos Clásicos & Más
 
-Colección web de juegos arcade y utilidades. El menú está implementado con Vue 3 y TypeScript; Vite sirve y compila el sitio multipágina, incluidos los juegos y páginas existentes.
+Colección web de juegos arcade y utilidades. Vue 3, TypeScript y Vue Router proporcionan una navegación SPA: cambiar entre portada, juegos, chat y explicaciones actualiza la URL y el historial sin recargar el documento. Vite compila la aplicación y conserva las rutas públicas existentes.
 
 ## Funcionalidades
 
@@ -12,7 +12,7 @@ Colección web de juegos arcade y utilidades. El menú está implementado con Vu
 - **Chat:** sala abierta P2P con PeerJS, anfitrión que retransmite mensajes e historial temporal en memoria.
 - **Explicaciones:** página descriptiva del funcionamiento de los juegos y del chat.
 
-La arquitectura y el inventario detallado de archivos están en [ARCHITECTURE.md](./ARCHITECTURE.md). Los juegos conservan sus páginas, estilos y lógica JavaScript independientes; el menú principal y la configuración común son Vue/TypeScript. Esta separación evita reescribir los juegos sin pruebas de equivalencia y permite migrarlos por separado.
+La arquitectura y el inventario detallado de archivos están en [ARCHITECTURE.md](./ARCHITECTURE.md). Los motores de los juegos conservan su lógica JavaScript; Vue Router muestra su interfaz dentro de la SPA y pausa el juego al cambiar de ruta. Esto evita reescribir las mecánicas y mantiene una navegación uniforme.
 
 ## Requisitos
 
@@ -33,13 +33,14 @@ Vite muestra la URL local al ejecutar `npm run dev`. El build se genera en `dist
 
 ## Añadir o modificar contenido
 
-- Añade las opciones del menú y su navegación en `src/App.vue`; usa `import.meta.env.BASE_URL` para formar rutas que funcionen bajo el subdirectorio de GitHub Pages.
-- Añade los estilos globales compartidos en `shared/main-styles.css`; los estilos propios de cada juego siguen en su carpeta.
-- Los juegos son páginas multipágina de Vite. Si creas una nueva página HTML, registra su entrada en `vite.config.ts`, enlaza los recursos de forma relativa y carga los scripts con `type="module"`.
+- Añade las opciones del menú y su navegación en `src/views/HomePage.vue`; define rutas en `src/router.ts`.
+- Las vistas heredadas y sus scripts/estilos se registran en `src/legacyPages.ts`; sus HTML fuente viven en `src/legacy/`.
+- Si añades una ruta que debe abrirse directamente en Pages, inclúyela en `spaPages` de `vite.config.ts`, para que el build genere un shell HTML en esa URL. Navega con Vue Router, no con `location.href`.
+- Los estilos del menú se limitan a `body.home-page`; los estilos de cada vista se activan al entrar y se retiran al salir. Mantén esta separación para que el CSS de un juego no afecte a los demás.
 - Amplía `ARCHITECTURE.md` y esta lista al añadir una funcionalidad. Revisa primero si ya existe un módulo o comportamiento que pueda reutilizarse.
 
 ## GitHub Pages
 
-El workflow `.github/workflows/deploy.yml` comprueba tipos y compila en cada pull request contra `main`. Tras un push a `main` o una ejecución manual, publica `dist/` en la rama `gh-pages`. En **Settings → Pages**, configura la fuente como la rama `gh-pages` y la carpeta `/(root)`. La base pública se calcula desde `GITHUB_REPOSITORY`, por lo que funciona en sitios de proyecto y de usuario.
+El workflow `.github/workflows/deploy.yml` comprueba tipos y compila en cada pull request contra `main`. Tras un push a `main` o una ejecución manual, publica `dist/` en la rama `gh-pages`. En **Settings → Pages**, configura la fuente como la rama `gh-pages` y la carpeta `/(root)`. La base pública se calcula desde `GITHUB_REPOSITORY`, por lo que funciona en sitios de proyecto y de usuario. Los shells HTML generados por Vite permiten abrir o recargar directamente cada ruta profunda.
 
 El chat y el multijugador de Pong necesitan conexión a Internet y el servicio de señalización de PeerJS. No hay servidor de juego propio: el anfitrión del chat mantiene temporalmente el historial en memoria.

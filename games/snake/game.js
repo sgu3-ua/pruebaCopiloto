@@ -13,6 +13,7 @@ let cellSize;
 
 // Game state
 let gameStarted = false;
+let routePaused = false;
 let score = 0;
 let snake = [];
 let direction = { x: 1, y: 0 };
@@ -39,6 +40,7 @@ document.getElementById('btnBackToMenu').addEventListener('click', () => {
 
 // Keyboard controls
 document.addEventListener('keydown', (e) => {
+  if (routePaused) return;
   switch(e.key) {
     case 'ArrowUp':
     case 'w':
@@ -75,6 +77,22 @@ document.getElementById('leftBtn').addEventListener('click', () => {
 });
 document.getElementById('rightBtn').addEventListener('click', () => {
   if (direction.x === 0) nextDirection = { x: 1, y: 0 };
+});
+
+document.addEventListener('arcade:page-hide', (event) => {
+  if (event.detail?.pagePath !== '/games/snake/index.html') return;
+  routePaused = true;
+  if (gameLoop) clearInterval(gameLoop);
+  gameLoop = null;
+});
+
+document.addEventListener('arcade:page-show', (event) => {
+  if (event.detail?.pagePath !== '/games/snake/index.html') return;
+  if (!routePaused) return;
+  routePaused = false;
+  if (gameStarted && !gameLoop) {
+    gameLoop = setInterval(update, settings.speed);
+  }
 });
 
 // Initialize snake

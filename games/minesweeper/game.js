@@ -63,6 +63,18 @@ document.getElementById('btnRestart').addEventListener('click', () => {
   startGame();
 });
 
+function updateMinesHint() {
+  const rows = parseInt(document.getElementById('rows').value) || 16;
+  const cols = parseInt(document.getElementById('cols').value) || 16;
+  const maxMines = rows * cols - 9;
+  document.getElementById('mines').max = maxMines;
+  document.getElementById('minesHint').textContent = `(máx. ${maxMines})`;
+}
+
+document.getElementById('rows').addEventListener('input', updateMinesHint);
+document.getElementById('cols').addEventListener('input', updateMinesHint);
+updateMinesHint();
+
 // Initialize board
 function createBoard() {
   board = [];
@@ -247,12 +259,27 @@ function startTimer() {
   }, 1000);
 }
 
+function resumeTimer() {
+  if (timerInterval || !gameStarted || gameOver) return;
+  timerInterval = setInterval(() => {
+    timeElapsed++;
+    updateTimer();
+  }, 1000);
+}
+
 function stopTimer() {
   if (timerInterval) {
     clearInterval(timerInterval);
     timerInterval = null;
   }
 }
+
+document.addEventListener('arcade:page-hide', (event) => {
+  if (event.detail?.pagePath === '/games/minesweeper/index.html') stopTimer();
+});
+document.addEventListener('arcade:page-show', (event) => {
+  if (event.detail?.pagePath === '/games/minesweeper/index.html') resumeTimer();
+});
 
 function updateTimer() {
   timerElement.textContent = String(timeElapsed).padStart(3, '0');

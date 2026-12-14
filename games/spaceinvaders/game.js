@@ -105,6 +105,7 @@ const ALIEN_COLORS = ['#f80','#f80','#0ff','#0ff','#f0f'];
 
 // ── Game state ─────────────────────────────────────────────────────────────────
 let gameStarted = false;
+let routePaused = false;
 let score  = 0;
 let hiScore = parseInt(sessionStorage.getItem('si_hiscore') || '0');
 let lives  = 3;
@@ -151,10 +152,14 @@ const hiScoreEl    = document.getElementById('hiScoreDisp');
 
 // ── Input ──────────────────────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
+  if (routePaused) return;
   keys[e.key.toLowerCase()] = true;
   if ((e.key === ' ' || e.key.toLowerCase() === 'z') && gameStarted) tryFire();
 });
-document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+document.addEventListener('keyup', e => {
+  if (routePaused) return;
+  keys[e.key.toLowerCase()] = false;
+});
 
 ['btnLeft','btnRight','btnFire'].forEach(id => {
   const btn = document.getElementById(id);
@@ -763,3 +768,19 @@ function loop() {
   draw();
   requestAnimationFrame(loop);
 }
+
+document.addEventListener('arcade:page-hide', (event) => {
+  if (event.detail?.pagePath !== '/games/spaceinvaders/index.html') return;
+  routePaused = gameStarted;
+  gameStarted = false;
+  keys = {};
+  touchControls = { left: false, right: false, fire: false };
+});
+
+document.addEventListener('arcade:page-show', (event) => {
+  if (event.detail?.pagePath !== '/games/spaceinvaders/index.html') return;
+  if (!routePaused) return;
+  routePaused = false;
+  gameStarted = true;
+  loop();
+});
