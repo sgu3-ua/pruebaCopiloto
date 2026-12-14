@@ -1,0 +1,1 @@
+#app{min-height:100vh}.page-enter-active,.page-leave-active{transition:opacity .12s ease}.page-enter-from,.page-leave-to{opacity:0}@media(prefers-reduced-motion:reduce){.page-enter-active,.page-leave-active{transition:none}}.legacy-page{min-height:100vh}.page-load-error{margin:2rem auto;max-width:40rem;padding:1rem;color:#fff;background:#8b1e1e;text-align:center}
