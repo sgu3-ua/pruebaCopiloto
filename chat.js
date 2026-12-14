@@ -1,3 +1,5 @@
+import Peer from 'peerjs';
+
 /**
  * chat.js – Shared open chat using PeerJS (P2P, no database)
  *
@@ -348,5 +350,5 @@ function formatTime(ts) {
 // ── Leave chat ─────────────────────────────────────────────────────
 function leaveChat() {
   if (peer) peer.destroy();
-  location.href = 'index.html';
+  document.dispatchEvent(new Event('arcade:navigate-home'));
 }

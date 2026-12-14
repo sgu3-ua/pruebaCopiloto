@@ -1,3 +1,5 @@
+import Peer from 'peerjs';
+
 const canvas = document.getElementById('pong');
 const ctx = canvas.getContext('2d');
 
@@ -20,6 +22,7 @@ const MAX_AI_SPEED = 9; // Máximo ~1.8x la velocidad base
 // Estado de juego
 let gameMode = null; // '1player', '2player', 'online-host', 'online-guest'
 let gameStarted = false;
+let routePaused = false;
 let leftY = canvas.height / 2 - PADDLE_HEIGHT / 2;
 let rightY = canvas.height / 2 - PADDLE_HEIGHT / 2;
 let leftScore = 0;
@@ -103,9 +106,11 @@ document.getElementById('btnBackToMenu').addEventListener('click', () => {
 
 // Eventos de teclado
 document.addEventListener('keydown', e => {
+  if (routePaused) return;
   keys[e.key.toLowerCase()] = true;
 });
 document.addEventListener('keyup', e => {
+  if (routePaused) return;
   keys[e.key.toLowerCase()] = false;
 });
 
@@ -664,4 +669,19 @@ function loop() {
   draw();
   requestAnimationFrame(loop);
 }
+
+document.addEventListener('arcade:page-hide', (event) => {
+  if (event.detail?.pagePath !== '/games/pong/index.html') return;
+  routePaused = gameStarted;
+  gameStarted = false;
+  keys = {};
+});
+
+document.addEventListener('arcade:page-show', (event) => {
+  if (event.detail?.pagePath !== '/games/pong/index.html') return;
+  if (!routePaused) return;
+  routePaused = false;
+  gameStarted = true;
+  loop();
+});
 

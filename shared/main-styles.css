@@ -1,4 +1,4 @@
-body {
+body.home-page {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -217,7 +217,7 @@ body {
 }
 
 @media (max-width: 768px) {
-  body {
+  body.home-page {
     padding-top: 1rem;
   }
 
@@ -238,7 +238,7 @@ body {
 
 /* Landscape orientation support */
 @media (max-height: 600px) and (orientation: landscape) {
-  body {
+  body.home-page {
     overflow-y: auto;
   }
 
